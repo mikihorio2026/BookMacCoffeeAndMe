@@ -1,0 +1,16 @@
+# 個人の設定ファイル
+config.local.js
+*.local.js
+
+# 環境変数を保存するファイル
+.env
+.env.*
+
+# Firebaseなどのサービスアカウント秘密鍵
+*serviceAccountKey*.json
+*service-account*.json
+*service_account*.json
+*firebase-adminsdk*.json
+
+# macOSが自動生成するファイル
+.DS_Store

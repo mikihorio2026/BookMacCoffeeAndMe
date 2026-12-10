@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本とMacとコーヒーと私</title>
+</head>
+
+<body>
+    <header>
+        <h1>本とMacとコーヒーと私</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>カフェを探す</h2>
+
+            <label for="area">地域</label>
+            <select id="area">
+                <option value="">すべて</option>
+            </select>
+
+            <label for="wifi">Wi-Fi</label>
+            <select id="wifi">
+                <option value="">指定なし</option>
+                <option value="true">あり</option>
+                <option value="false">なし</option>
+            </select>
+
+            <label for="power">電源</label>
+            <select id="power">
+                <option value="">指定なし</option>
+                <option value="true">あり</option>
+                <option value="false">なし</option>
+            </select>
+
+            <button type="button" id="clear-filters">条件をクリア</button>
+        </section>
+
+        <section>
+            <h2>カフェ一覧</h2>
+            <div id="shop-list"></div>
+        </section>
+    </main>
+
+    <script src="js/config.local.js"></script>
+    <script type="module" src="js/script.js"></script>
+</body>
+
+</html>

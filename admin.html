@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理画面｜本とMacとコーヒーと私</title>
+</head>
+
+<body>
+    <header>
+        <h1>カフェ管理画面</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>管理者ログイン</h2>
+            <button type="button" id="login">Googleでログイン</button>
+            <p id="login-status">ログインしていません</p>
+        </section>
+        <section>
+            <h2>登録済みのカフェ</h2>
+            <button type="button" id="add-shop">新しく登録する</button>
+            <div id="admin-shop-list"></div>
+        </section>
+
+        <section>
+            <h2>カフェ情報の登録・編集</h2>
+
+            <form id="shop-form">
+                <label for="shop-name">店名</label>
+                <input type="text" id="shop-name" required>
+
+                <label for="shop-area">地域名</label>
+                <input type="text" id="shop-area" list="area-options" required>
+                <datalist id="area-options"></datalist>
+
+                <label for="shop-wifi">Wi-Fi</label>
+                <select id="shop-wifi">
+                    <option value="">未確認</option>
+                    <option value="true">あり</option>
+                    <option value="false">なし</option>
+                </select>
+
+                <label for="shop-power">電源</label>
+                <select id="shop-power">
+                    <option value="">未確認</option>
+                    <option value="true">あり</option>
+                    <option value="false">なし</option>
+                </select>
+
+                <fieldset>
+                    <legend>営業時間</legend>
+
+                    <div>
+                        <label for="monday-status">月曜日</label>
+                        <select id="monday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+
+                        <label for="monday-open">開店</label>
+                        <input type="time" id="monday-open">
+
+                        <label for="monday-close">閉店</label>
+                        <input type="time" id="monday-close">
+                    </div>
+
+                    <div>
+                        <label for="tuesday-status">火曜日</label>
+                        <select id="tuesday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="tuesday-open">開店</label>
+                        <input type="time" id="tuesday-open">
+                        <label for="tuesday-close">閉店</label>
+                        <input type="time" id="tuesday-close">
+                    </div>
+
+                    <div>
+                        <label for="wednesday-status">水曜日</label>
+                        <select id="wednesday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="wednesday-open">開店</label>
+                        <input type="time" id="wednesday-open">
+                        <label for="wednesday-close">閉店</label>
+                        <input type="time" id="wednesday-close">
+                    </div>
+
+                    <div>
+                        <label for="thursday-status">木曜日</label>
+                        <select id="thursday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="thursday-open">開店</label>
+                        <input type="time" id="thursday-open">
+                        <label for="thursday-close">閉店</label>
+                        <input type="time" id="thursday-close">
+                    </div>
+
+                    <div>
+                        <label for="friday-status">金曜日</label>
+                        <select id="friday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="friday-open">開店</label>
+                        <input type="time" id="friday-open">
+                        <label for="friday-close">閉店</label>
+                        <input type="time" id="friday-close">
+                    </div>
+
+                    <div>
+                        <label for="saturday-status">土曜日</label>
+                        <select id="saturday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="saturday-open">開店</label>
+                        <input type="time" id="saturday-open">
+                        <label for="saturday-close">閉店</label>
+                        <input type="time" id="saturday-close">
+                    </div>
+
+                    <div>
+                        <label for="sunday-status">日曜日</label>
+                        <select id="sunday-status">
+                            <option value="unknown">未確認</option>
+                            <option value="open">営業</option>
+                            <option value="closed">定休日</option>
+                        </select>
+                        <label for="sunday-open">開店</label>
+                        <input type="time" id="sunday-open">
+                        <label for="sunday-close">閉店</label>
+                        <input type="time" id="sunday-close">
+                    </div>
+                </fieldset>
+
+
+                <label for="shop-maps">Google Maps URL</label>
+                <input type="url" id="shop-maps">
+
+                <label for="shop-comment">コメント</label>
+                <textarea id="shop-comment"></textarea>
+
+                <label for="shop-verified">情報の最終確認日</label>
+                <input type="date" id="shop-verified">
+
+                <button type="submit">保存する</button>
+            </form>
+        </section>
+    </main>
+    <script src="js/config.local.js"></script>
+    <script type="module" src="js/admin.js"></script>
+</body>
+
+</html>
