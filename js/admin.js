@@ -51,7 +51,7 @@ const shopForm = document.getElementById("shop-form");
 // 編集中の店舗ID。新規登録のときは null
 let editingShopId = null;
 
-// Wi-Fiと電源のセレクトボックスで選んだ文字を、保存用の値に変換する関数
+// Wi-Fiと電源の選択値を、保存用の値に変換する関数
 function toBoolean(value) {
     // "true" が選ばれたら、真偽値の true（あり）を返す
     if (value === "true") return true;
@@ -80,12 +80,11 @@ shopForm.addEventListener("submit", async function (event) {
     const area = document.getElementById("shop-area").value.trim();
 
     // Wi-Fiと電源の値を true / false / null に変換する
-    const hasWifi = toBoolean(document.getElementById("shop-wifi").value);
-    const hasPower = toBoolean(document.getElementById("shop-power").value);
+    const hasWifi = toBoolean(document.querySelector('input[name="shop-wifi"]:checked').value);
+    const hasPower = toBoolean(document.querySelector('input[name="shop-power"]:checked').value);
 
     const googleMapsUrl = document.getElementById("shop-maps").value.trim();
     const comment = document.getElementById("shop-comment").value.trim();
-    const verifiedDate = document.getElementById("shop-verified").value;
 
     // 保存するときの曜日名と、HTMLのidに使った曜日名を対応させる
     const days = {
@@ -133,11 +132,6 @@ shopForm.addEventListener("submit", async function (event) {
         googleMapsUrl: googleMapsUrl,  // Google MapsのURL
         comment: comment,              // コメント
 
-        // 最終確認日があれば日本時間の午前0時として保存し、なければnull
-        verifiedAt: verifiedDate
-            ? new Date(`${verifiedDate}T00:00:00+09:00`)
-            : null,
-
         // 更新日時をFirebase側の時刻で記録する
         updatedAt: serverTimestamp()
     };
@@ -181,8 +175,15 @@ onSnapshot(collection(db, "shops"), function (snapshot) {
         return;
     }
 
+    // 登録日時の古い順に並べる。日時未確定の店舗は最後に表示する
+    const sortedShops = [...snapshot.docs].sort(function (a, b) {
+        const timeA = a.data().createdAt?.toMillis() ?? Infinity;
+        const timeB = b.data().createdAt?.toMillis() ?? Infinity;
+        return timeA - timeB || a.id.localeCompare(b.id);
+    });
+
     // 店舗を1件ずつ一覧に追加する
-    snapshot.forEach(function (shopDocument) {
+    sortedShops.forEach(function (shopDocument) {
         const shop = shopDocument.data();
 
         // 1店舗分の行を作る
@@ -201,10 +202,10 @@ onSnapshot(collection(db, "shops"), function (snapshot) {
             // 保存済みの内容をフォームに入れる
             document.getElementById("shop-name").value = shop.name || "";
             document.getElementById("shop-area").value = shop.area || "";
-            document.getElementById("shop-wifi").value =
-                shop.hasWifi === null ? "" : String(shop.hasWifi);
-            document.getElementById("shop-power").value =
-                shop.hasPower === null ? "" : String(shop.hasPower);
+            const wifiValue = shop.hasWifi == null ? "" : String(shop.hasWifi);
+            const powerValue = shop.hasPower == null ? "" : String(shop.hasPower);
+            document.querySelector(`input[name="shop-wifi"][value="${wifiValue}"]`).checked = true;
+            document.querySelector(`input[name="shop-power"][value="${powerValue}"]`).checked = true;
             document.getElementById("shop-maps").value = shop.googleMapsUrl || "";
             document.getElementById("shop-comment").value = shop.comment || "";
 
@@ -229,17 +230,6 @@ onSnapshot(collection(db, "shops"), function (snapshot) {
                 document.getElementById(`${inputName}-close`).value =
                     hours?.periods?.[0]?.close || "";
             }
-
-            // 最終確認日を日本時間の日付にしてフォームに入れる
-            const verifiedDate = shop.verifiedAt?.toDate();
-            document.getElementById("shop-verified").value = verifiedDate
-                ? new Intl.DateTimeFormat("sv-SE", {
-                    timeZone: "Asia/Tokyo",
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit"
-                }).format(verifiedDate)
-                : "";
 
             // フォームまで移動する
             shopForm.scrollIntoView({ behavior: "smooth" });

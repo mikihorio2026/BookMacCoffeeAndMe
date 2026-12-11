@@ -1,0 +1,38 @@
+/* 表示画面と揃えた、余白のあるシンプルな管理画面 */
+:root { color: #17191a; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; }
+header, main { width: min(100% - 48px, 820px); margin: 0 auto; }
+header { padding: 64px 0 38px; }
+h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 600; letter-spacing: .04em; }
+main > section { padding: 36px 0; border-bottom: 1px solid #e7e7e7; }
+h2 { margin: 0 0 22px; font-size: 16px; font-weight: 600; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #3468a2; outline-offset: 3px; }
+button { border: 1px solid #dadbd7; background: #fff; color: #303530; padding: 9px 15px; border-radius: 7px; font-size: 13px; }
+button:hover { background: #f4f5f2; }
+#login-status { display: inline-block; margin: 0 0 0 14px; color: #777; font-size: 13px; }
+#add-shop { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; }
+#add-shop .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; font-size: 20px; }
+#admin-shop-list > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 15px 0; border-top: 1px solid #eee; font-size: 14px; }
+#admin-shop-list > div button:first-of-type { margin-left: auto; }
+#admin-shop-list > div button { padding: 7px 12px; }
+#shop-form { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px 20px; align-items: center; }
+#shop-form > label { font-size: 13px; font-weight: 600; color: #555; }
+#shop-form > .field-label { font-size: 13px; font-weight: 600; color: #555; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; min-height: 44px; }
+.radio-group label { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #444; cursor: pointer; }
+.radio-group input[type="radio"] { width: 16px; min-width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; accent-color: #303b34; }
+input, select, textarea { min-width: 0; min-height: 44px; border: 1px solid #dddeda; border-radius: 8px; background: #fafaf8; padding: 10px 13px; color: #242824; font-size: 14px; }
+input:hover, select:hover, textarea:hover { border-color: #a8aaa4; background-color: #fff; }
+select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666b65' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+textarea { min-height: 110px; resize: vertical; }
+fieldset { grid-column: 1 / -1; min-width: 0; margin: 10px 0; padding: 20px; border: 1px solid #e5e6e1; border-radius: 10px; }
+legend { padding: 0 8px; font-weight: 600; font-size: 13px; color: #555; }
+fieldset > div { display: grid; grid-template-columns: 62px minmax(100px, 1fr) auto minmax(100px, 1fr) auto minmax(100px, 1fr); align-items: center; gap: 10px; padding: 7px 0; }
+fieldset label { font-size: 12px; color: #666; }
+fieldset input, fieldset select { width: 100%; }
+#shop-form > button[type="submit"] { grid-column: 2; justify-self: start; background: #303b34; color: #fff; border-color: #303b34; min-width: 140px; padding: 12px 24px; margin-top: 8px; }
+#shop-form > button[type="submit"]:hover { background: #47584b; }
+@media (max-width: 600px) { header { padding-top: 36px; } main > section { padding: 28px 0; } #shop-form { grid-template-columns: 1fr; gap: 8px; } #shop-form > label:not(:first-child) { margin-top: 10px; } #shop-form > button[type="submit"] { grid-column: 1; width: 100%; } fieldset { padding: 14px; } fieldset > div { grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; border-bottom: 1px solid #eee; padding: 12px 0; } fieldset > div:last-child { border: 0; } fieldset > div > select { grid-column: 2 / -1; } fieldset > div > label:nth-of-type(2), fieldset > div > label:nth-of-type(3) { grid-row: auto; } fieldset > div > label:nth-of-type(2) { grid-column: 1; } fieldset > div > input:nth-of-type(1) { grid-column: 2 / -1; } fieldset > div > label:nth-of-type(3) { grid-column: 1; } fieldset > div > input:nth-of-type(2) { grid-column: 2 / -1; } #login-status { display: block; margin: 12px 0 0; } }
