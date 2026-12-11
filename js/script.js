@@ -42,6 +42,38 @@ function addText(parent, tagName, text) {
     parent.appendChild(element);
 }
 
+// アイコンと説明を一行にまとめる
+function addInfo(parent, iconName, text) {
+    const row = document.createElement("p");
+    row.className = "shop-info";
+    const icon = document.createElement("span");
+    icon.className = "material-symbols-rounded";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = iconName;
+    const label = document.createElement("span");
+    label.textContent = text;
+    row.append(icon, label);
+    parent.appendChild(row);
+}
+
+// 同じ営業時間の曜日をまとめ、未確認と定休日は区別する
+function summarizeHours(hours) {
+    const groups = new Map();
+    const closed = [];
+    const unknown = [];
+    for (const [day, label] of Object.entries(dayNames)) {
+        const entry = hours?.[day];
+        if (entry?.status === "closed") { closed.push(label); continue; }
+        if (entry?.status !== "open" || !entry.periods?.length) { unknown.push(label); continue; }
+        const time = entry.periods.map(p => `${p.open}〜${p.close}`).join(" / ");
+        if (!groups.has(time)) groups.set(time, []);
+        groups.get(time).push(label);
+    }
+    const times = [...groups].map(([time, days]) => `${days.join("・")}：${time}`);
+    if (unknown.length) times.push(`${unknown.join("・")}：未確認`);
+    return { times: times.join("　") || "営業時間未確認", closed: closed.length ? `${closed.join("・")}曜定休` : unknown.length ? "定休日未確認" : "定休日なし" };
+}
+
 // displayShopsは、Firestoreからカフェ情報を読み込んで、画面に表示するための関数
 async function displayShops() {
     try {
@@ -74,43 +106,52 @@ async function displayShops() {
 
             addText(card, "h3", shop.name);
             addText(card, "p", `地域：${shop.area}`);
-            addText(card, "p", `Wi-Fi：${availability(shop.hasWifi)}`);
-            addText(card, "p", `電源：${availability(shop.hasPower)}`);
-            addText(card, "h4", "営業時間");
-
-            // 曜日ごとの営業時間を表示する
-            for (const [day, label] of Object.entries(dayNames)) {
-                const hours = shop.openingHours?.[day];
-                let text = "未確認";
-
-                if (hours?.status === "closed") {
-                    text = "定休日";
-                } else if (hours?.status === "open") {
-                    text = (hours.periods || [])
-                        .map(period => `${period.open}〜${period.close}`)
-                        .join(" / ") || "未確認";
-                }
-
-                addText(card, "p", `${label}：${text}`);
-            }
+            const hoursSummary = summarizeHours(shop.openingHours);
+            addInfo(card, "schedule", hoursSummary.times);
+            addInfo(card, "block", hoursSummary.closed);
+            addInfo(card, "bolt", `電源：${availability(shop.hasPower)}`);
+            addInfo(card, "wifi", `Wi-Fi：${availability(shop.hasWifi)}`);
+            const comment = document.createElement("p");
+            comment.className = "shop-comment";
+            comment.textContent = shop.comment || "";
+            card.appendChild(comment);
 
             //-------------------------------------------------------------Youtubeの表示場所
 
             // 関連動画を表示するボタンと表示場所を作る
             const videoButton = document.createElement("button");
             videoButton.type = "button";
-            videoButton.textContent = "関連動画を見る";
+            videoButton.className = "video-toggle";
+            videoButton.textContent = "関連動画";
+            videoButton.setAttribute("aria-expanded", "false");
 
+            const videoPanel = document.createElement("div");
+            videoPanel.className = "video-panel";
+            videoPanel.inert = true;
             const videoList = document.createElement("div");
+            videoList.className = "video-list";
+            videoPanel.appendChild(videoList);
+            let videosLoaded = false;
 
-            // ボタンを押したときに動画を検索する
+            // 初めて開いたときだけ検索し、閉じても取得済みの動画を残す
             videoButton.addEventListener("click", async function () {
+                if (videoPanel.classList.contains("is-open")) {
+                    videoPanel.classList.remove("is-open");
+                    videoPanel.inert = true;
+                    videoButton.setAttribute("aria-expanded", "false");
+                    return;
+                }
+                videoPanel.classList.add("is-open");
+                videoPanel.inert = false;
+                videoButton.setAttribute("aria-expanded", "true");
+                if (videosLoaded) return;
                 videoButton.disabled = true;
                 videoList.textContent = "動画を検索しています…";
 
                 try {
                     // 店名と地域名を使って関連動画を取得する
                     const videos = await searchVideos(shop.name, shop.area);
+                    videosLoaded = true;
 
                     videoList.textContent = "";
 
@@ -125,20 +166,13 @@ async function displayShops() {
                         link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(video.id.videoId)}`;
                         link.target = "_blank";
                         link.rel = "noopener noreferrer";
+                        link.setAttribute("aria-label", `${video.snippet.title}（YouTubeで開く）`);
 
                         const thumbnail = document.createElement("img");
                         thumbnail.src = video.snippet.thumbnails.default.url;
                         thumbnail.alt = "";
 
-                        const title = document.createElement("p");
-                        title.textContent = video.snippet.title;
-
-                        const channel = document.createElement("p");
-                        channel.textContent = video.snippet.channelTitle;
-
                         link.appendChild(thumbnail);
-                        link.appendChild(title);
-                        link.appendChild(channel);
                         videoList.appendChild(link);
                     });
                 } catch (error) {
@@ -151,7 +185,7 @@ async function displayShops() {
             });
 
             card.appendChild(videoButton);
-            card.appendChild(videoList);
+            card.appendChild(videoPanel);
 
             //-------------------------------------------------------------Mapの表示場所
 
@@ -163,17 +197,51 @@ async function displayShops() {
                     if (url.protocol === "https:" || url.protocol === "http:") {
                         const link = window.document.createElement("a");
                         link.href = url.href;
-                        link.textContent = "Google Mapsで見る";
                         link.target = "_blank";
                         link.rel = "noopener noreferrer";
-                        card.appendChild(link);
+                        link.className = "maps-card";
+                        const mapText = document.createElement("span");
+                        mapText.className = "maps-card-text";
+                        const mapName = document.createElement("strong");
+                        mapName.textContent = shop.name;
+                        const mapArea = document.createElement("span");
+                        mapArea.textContent = shop.area || "";
+                        const mapLabel = document.createElement("span");
+                        mapLabel.textContent = "Google Mapsで見る ↗";
+                        mapText.append(mapName, mapArea, mapLabel);
+                        const mapIcon = document.createElement("span");
+                        mapIcon.className = "maps-card-image";
+                        mapIcon.setAttribute("aria-hidden", "true");
+                        const symbol = document.createElement("span");
+                        symbol.className = "material-symbols-rounded";
+                        symbol.textContent = "location_on";
+                        mapIcon.appendChild(symbol);
+                        link.append(mapText, mapIcon);
+                        // ローカルのOGPサーバーから、Mapsリンクの情報を取得する
+                        fetch(`http://127.0.0.1:3000/ogp?url=${encodeURIComponent(shop.googleMapsUrl)}`)
+                            .then(response => {
+                                if (!response.ok) throw new Error("OGP情報を取得できませんでした。");
+                                return response.json();
+                            })
+                            .then(ogp => {
+                                if (ogp.title) mapName.textContent = ogp.title;
+                                if (ogp.description) mapArea.textContent = ogp.description;
+                                if (ogp.image) {
+                                    const image = document.createElement("img");
+                                    image.src = ogp.image;
+                                    image.alt = `${shop.name}の画像`;
+                                    mapIcon.textContent = "";
+                                    mapIcon.appendChild(image);
+                                }
+                            })
+                            .catch(error => console.error("OGPエラー：", error));
+                        card.insertBefore(link, videoButton);
                     }
                 } catch (error) {
                     console.error("URLを確認してください：", error);
                 }
             }
 
-            addText(card, "p", `コメント：${shop.comment || ""}`);
 
 
 

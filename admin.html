@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理画面｜本とMacとコーヒーと私</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0">
+    <link rel="stylesheet" href="css/admin.css">
 </head>
 
 <body>
@@ -14,14 +16,9 @@
 
     <main>
         <section>
-            <h2>管理者ログイン</h2>
-            <button type="button" id="login">Googleでログイン</button>
-            <p id="login-status">ログインしていません</p>
-        </section>
-        <section>
             <h2>登録済みのカフェ</h2>
-            <button type="button" id="add-shop">新しく登録する</button>
             <div id="admin-shop-list"></div>
+            <button type="button" id="add-shop"><span class="material-symbols-rounded" aria-hidden="true">add</span>新しく登録する</button>
         </section>
 
         <section>
@@ -35,19 +32,19 @@
                 <input type="text" id="shop-area" list="area-options" required>
                 <datalist id="area-options"></datalist>
 
-                <label for="shop-wifi">Wi-Fi</label>
-                <select id="shop-wifi">
-                    <option value="">未確認</option>
-                    <option value="true">あり</option>
-                    <option value="false">なし</option>
-                </select>
+                <span class="field-label" id="wifi-label">Wi-Fi</span>
+                <div class="radio-group" role="radiogroup" aria-labelledby="wifi-label">
+                    <label><input type="radio" name="shop-wifi" value="" checked>未確認</label>
+                    <label><input type="radio" name="shop-wifi" value="true">あり</label>
+                    <label><input type="radio" name="shop-wifi" value="false">なし</label>
+                </div>
 
-                <label for="shop-power">電源</label>
-                <select id="shop-power">
-                    <option value="">未確認</option>
-                    <option value="true">あり</option>
-                    <option value="false">なし</option>
-                </select>
+                <span class="field-label" id="power-label">電源</span>
+                <div class="radio-group" role="radiogroup" aria-labelledby="power-label">
+                    <label><input type="radio" name="shop-power" value="" checked>未確認</label>
+                    <label><input type="radio" name="shop-power" value="true">あり</label>
+                    <label><input type="radio" name="shop-power" value="false">なし</label>
+                </div>
 
                 <fieldset>
                     <legend>営業時間</legend>
@@ -153,11 +150,13 @@
                 <label for="shop-comment">コメント</label>
                 <textarea id="shop-comment"></textarea>
 
-                <label for="shop-verified">情報の最終確認日</label>
-                <input type="date" id="shop-verified">
-
                 <button type="submit">保存する</button>
             </form>
+        </section>
+        <section>
+            <h2>管理者ログイン</h2>
+            <button type="button" id="login">Googleでログイン</button>
+            <p id="login-status">ログインしていません</p>
         </section>
     </main>
     <script src="js/config.local.js"></script>
